@@ -1,0 +1,63 @@
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+states=["rainy","sunny"]
+observations=["walk","shop","clean"]
+
+start=np.array([0.6,0.4])
+transition=np.array([
+    [0.3,0.7],
+    [0.4,0.6]
+])
+emission=np.array([
+    [0.1,0.6,0.3],
+    [0.3,0.5,0.2]
+])
+
+obs=["walk","shop","clean","clean","walk","walk","shop"]
+obs_map={
+    "walk":0,"shop":1,"clean":2
+}
+
+T=len(obs)
+N=len(states)
+
+v=np.zeros((T,N))
+path=np.zeros((T,N),dtype=int)
+
+v[0]=start * emission[:,obs_map[obs[0]]]
+
+for t in range(1,T):  
+    for j in range(N):
+        p = v[t-1] * transition[:, j] * emission[j, obs_map[obs[t]]]
+        v[t,j]=np.max(p)
+        path[t,j]=np.argmax(p)
+
+best=int(np.argmax(v[-1]))
+result=[best]
+
+for t in range(T-1,0,-1):
+    best=int(path[t,best])
+    result.append(best)
+result.reverse()
+
+pred=[states[i] for i in result]
+print("predicition : ",pred)
+print("observation : ",obs)
+print("result : ",result)
+plt.figure()
+plt.imshow(emission)
+plt.imshow(transition)
+plt.xticks(range(3),observations)
+plt.yticks(range(2),states)
+plt.colorbar()
+plt.show()
+
+plt.figure()
+plt.imshow(transition)
+plt.xticks(range(2),states)
+plt.yticks(range(2),states)
+plt.colorbar()
+plt.show()
+    
