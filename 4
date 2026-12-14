@@ -1,0 +1,32 @@
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+np.random.seed(42)
+x=np.random.rand(100,1)*6-3
+y=0.5*x**2+x+2+np.random.randn(100,1)
+
+x_train,x_val,y_train,y_val=train_test_split(x,y,test_size=0.2,random_state=42)
+
+degrees=range(1,16)
+train_errors=[]
+val_errors=[]
+
+for degree in degrees:
+    poly=PolynomialFeatures(degree)
+    x_train_poly=poly.fit_transform(x_train)
+    x_test_poly=poly.transform(x_val)
+    model=LinearRegression()
+    model.fit(x_train_poly,y_train)
+    train_errors.append(mean_squared_error(y_train,model.predict(x_train_poly)))
+    val_errors.append(mean_squared_error(y_val,model.predict(x_test_poly)))
+plt.plot(degrees,train_errors,marker="o",label="training")
+plt.plot(degrees,val_errors,marker="o",label="validation")
+plt.legend()
+plt.grid()
+plt.show()
