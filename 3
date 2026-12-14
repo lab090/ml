@@ -1,0 +1,31 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.ensemble import StackingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.naive_bayes import GaussianNB
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import StratifiedKFold,cross_val_score
+data=load_breast_cancer()
+x=data.data
+y=data.target
+
+base=[
+    ("LR",LogisticRegression()),
+    ("CART",DecisionTreeClassifier()),
+    ("NB",GaussianNB()),
+    ("KNN",KNeighborsClassifier()),
+    ("SVM",SVC(kernel="linear",probability=True))
+]
+
+stacking=StackingClassifier(estimators=base,final_estimator=LogisticRegression())
+models=base+[("stacking",stacking)]
+cv=StratifiedKFold(n_splits=5,shuffle=True,random_state=42)
+for name,model in models:
+    score=cross_val_score(model,x,y,cv=cv)
+    print(f"{name} Accuracy: {np.mean(score)} (+/-{np.std(score)})")
+    
+    
